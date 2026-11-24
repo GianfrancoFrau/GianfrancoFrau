@@ -8,13 +8,17 @@ interface Props {
   image?: string
 }
 
+const DEFAULT_OG_IMAGE = '/images/logo/og-nodot-light-1200x630.png'
+
 const {
   title = 'Gianfranco Frau',
   description = 'Backend web developer based in Cagliari, Sardinia.',
-  image = '/android-chrome-512x512.png'
+  image = DEFAULT_OG_IMAGE
 } = Astro.props
 
 const ogImage = new URL(image, Astro.site)
+// Pages may pass their own image (e.g. a project icon) whose size is unknown
+const isDefaultOgImage = image === DEFAULT_OG_IMAGE
 
 const pageTitle = title === 'Gianfranco Frau' ? title : `${title} — Gianfranco Frau`
 const canonicalURL = new URL(Astro.url.pathname, Astro.site)
@@ -53,6 +57,16 @@ const paletteIds = PALETTES.map((palette) => palette.id)
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:type" content="website" />
     <meta property="og:image" content={ogImage} />
+    {
+      isDefaultOgImage && (
+        <>
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content="GFF logo" />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      )
+    }
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
