@@ -1,0 +1,85 @@
+---
+interface Props {
+  term: string
+  /** Short explanation shown in a popup on hover or keyboard focus */
+  hint: string
+  /** Popup id; pass one when the same term appears twice on a page */
+  id?: string
+}
+
+const { term, hint, id } = Astro.props
+const tooltipId = id ?? `hint-${term.toLowerCase().replace(/\W+/g, '-')}`
+---
+
+<span data-hero-term class="group relative inline-block">
+  <button
+    type="button"
+    aria-describedby={tooltipId}
+    class="text-hero-accent cursor-help font-[inherit] [text-transform:inherit] underline decoration-dotted decoration-2 underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  >
+    {term}
+  </button>
+  {/*
+    display:none while closed, so an unclamped popup never widens the page.
+    The transparent pb-2 bridges the gap to the term, keeping the popup open while the
+    pointer moves onto it. --hint-shift is set by the script to keep it inside the viewport.
+  */}
+  <span
+    id={tooltipId}
+    role="tooltip"
+    class="absolute bottom-full left-1/2 z-20 hidden w-56 max-w-[calc(100vw-2rem)] translate-x-[calc(-50%+var(--hint-shift,0px))] pb-2 transition-opacity duration-150 group-hover:block group-focus-within:block group-data-dismissed:hidden! starting:opacity-0"
+  >
+    <span
+      class="block border border-border bg-popover px-3 py-2 text-left text-sm font-medium normal-case leading-snug text-popover-foreground shadow-lg"
+    >
+      {hint}
+    </span>
+  </span>
+</span>
+
+<script>
+  const VIEWPORT_GUTTER = 16
+
+  /** Shifts the open popup horizontally so it stays inside the viewport. */
+  function clampToViewport(tooltip: HTMLElement) {
+    tooltip.style.setProperty('--hint-shift', '0px')
+    const rect = tooltip.getBoundingClientRect()
+    // Not rendered yet: :hover can lag behind the event that opened it
+    if (rect.width === 0) {
+      requestAnimationFrame(() => clampToViewport(tooltip))
+      return
+    }
+    const overflowLeft = VIEWPORT_GUTTER - rect.left
+    const overflowRight = rect.right - (window.innerWidth - VIEWPORT_GUTTER)
+    const shift = overflowLeft > 0 ? overflowLeft : overflowRight > 0 ? -overflowRight : 0
+    tooltip.style.setProperty('--hint-shift', `${shift}px`)
+  }
+
+  for (const term of document.querySelectorAll<HTMLElement>('[data-hero-term]')) {
+    const button = term.querySelector('button')!
+    const tooltip = term.querySelector<HTMLElement>('[role="tooltip"]')!
+    const open = () => clampToViewport(tooltip)
+
+    term.addEventListener('pointerenter', open)
+    term.addEventListener('focusin', open)
+    // Safari does not focus buttons on click or tap, which touch devices rely on to open it
+    button.addEventListener('click', () => button.focus())
+
+    // Re-arm after Escape only once neither hover nor focus is holding the popup open
+    term.addEventListener('pointerleave', () => {
+      if (!term.contains(document.activeElement)) delete term.dataset.dismissed
+    })
+    term.addEventListener('focusout', () => {
+      if (!term.matches(':hover')) delete term.dataset.dismissed
+    })
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return
+    for (const term of document.querySelectorAll<HTMLElement>('[data-hero-term]')) {
+      if (term.matches(':hover') || term.contains(document.activeElement)) {
+        term.dataset.dismissed = ''
+      }
+    }
+  })
+</script>

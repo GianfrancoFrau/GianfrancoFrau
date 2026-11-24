@@ -8,6 +8,7 @@ import ShadeText from '../components/ShadeText.astro'
 import ProjectCard from '../components/ProjectCard.astro'
 import ExperienceList from '../components/ExperienceList.astro'
 import ContactLinks from '../components/ContactLinks.astro'
+import HeroTerm from '../components/HeroTerm.astro'
 import IconLinkedin from '../components/icons/IconLinkedin.astro'
 import IconMail from '../components/icons/IconMail.astro'
 import { getCollection } from 'astro:content'
@@ -29,9 +30,21 @@ const projects = allProjects.sort((a, b) => a.data.position - b.data.position)
         <span class="font-heading-solid text-hero-accent">.</span>
       </p>
       <p class="text-lg font-bold uppercase text-muted-foreground leading-relaxed text-balance mb-8">
-        I design and build <span class="text-hero-accent">web platforms</span>,
-        <span class="text-hero-accent">APIs</span>, <span class="text-hero-accent">websites</span>
-        and <span class="text-hero-accent">applications</span>.
+        I design and build
+        <HeroTerm
+          term="web platforms"
+          hint="Large systems with many users, roles and integrations, built to grow over time."
+        />,
+        <HeroTerm
+          term="APIs"
+          hint="The interfaces that let apps and services talk to each other: REST, webhooks, integrations."
+        />,
+        <HeroTerm term="websites" hint="Fast and accessible web sites." />
+        and
+        <HeroTerm
+          term="applications"
+          hint="Interactive web apps and tools that solve a specific problem."
+        />.
       </p>
       <div class="flex flex-wrap gap-2">
         <a href="#contacts" class="btn btn-primary">
