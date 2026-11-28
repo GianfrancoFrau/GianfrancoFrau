@@ -67,6 +67,19 @@
   --hue-step-darken: 0.05;
   /* Subtitle crossfade, shared by AnimatedTitle and the accent dots that follow it */
   --hero-fade-duration: 500ms;
+  /* Home intro timeline: name drops in, subtitle types out, then the rest fades up */
+  --hero-letter-stagger: 30ms;
+  --hero-drop-duration: 400ms;
+  --hero-type-delay: 700ms;
+  --hero-type-duration: 600ms;
+  --hero-subtitle-end: calc(var(--hero-type-delay) + var(--hero-type-duration));
+  --hero-cursor-blink: 500ms;
+  --hero-cursor-blinks: 3;
+  /* The cursor hides here and the subtitle's trailing dot takes its place */
+  --hero-cursor-end: calc(
+    var(--hero-subtitle-end) + var(--hero-cursor-blink) * var(--hero-cursor-blinks)
+  );
+  --hero-reveal-duration: 400ms;
 }
 
 .dark {
@@ -171,10 +184,109 @@
 @utility text-hero-accent {
   color: var(--hero-accent, var(--signal));
 }
+@utility bg-hero-accent {
+  background-color: var(--hero-accent, var(--signal));
+}
 
 /* Fades only during the subtitle crossfade, so palette and theme switches stay instant */
 @media (prefers-reduced-motion: no-preference) {
   :root[data-hero-fading] .text-hero-accent {
     transition: color var(--hero-fade-duration) var(--default-transition-timing-function);
+  }
+}
+
+/*
+  Home intro. Every animation fills `backwards` only: once it ends, no transform or clip-path
+  is left behind, so nothing creates stacking contexts that would cover the HeroTerm tooltips.
+*/
+@utility hero-reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: hero-reveal var(--hero-reveal-duration) var(--ease-out) var(--d, 0ms) backwards;
+  }
+}
+
+@utility hero-drop {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: hero-drop var(--hero-drop-duration) var(--ease-out)
+      calc(var(--i, 0) * var(--hero-letter-stagger)) backwards;
+  }
+}
+
+/* Typewriter reveal: --chars sets one step per character */
+@utility hero-type {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: hero-type var(--hero-type-duration) steps(var(--chars, 12)) var(--hero-type-delay)
+      backwards;
+  }
+}
+
+/* Block cursor that follows hero-type, blinks a few times, then hides for good */
+@utility hero-cursor {
+  opacity: 0;
+  @media (prefers-reduced-motion: no-preference) {
+    animation:
+      hero-cursor-move var(--hero-type-duration) steps(var(--chars, 12)) var(--hero-type-delay)
+        forwards,
+      hero-blink var(--hero-cursor-blink) step-end var(--hero-subtitle-end)
+        var(--hero-cursor-blinks) forwards;
+  }
+}
+
+/* Intro already played this session (HeroName). Unlayered, so it beats the utilities above */
+:root[data-hero-intro-seen] :is(.hero-reveal, .hero-drop, .hero-type, .hero-cursor) {
+  animation: none;
+}
+
+@keyframes hero-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes hero-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.6em);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0.08em);
+  }
+  80% {
+    transform: translateY(-0.03em);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes hero-type {
+  from {
+    clip-path: inset(-0.25em 100% -0.25em 0);
+  }
+  to {
+    clip-path: inset(-0.25em 0 -0.25em 0);
+  }
+}
+
+@keyframes hero-cursor-move {
+  from {
+    opacity: 1;
+    left: 0;
+  }
+  to {
+    opacity: 1;
+    left: 100%;
+  }
+}
+
+@keyframes hero-blink {
+  0% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
   }
 }

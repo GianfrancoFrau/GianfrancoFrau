@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 
-defineProps<{ text: string }>()
+const props = defineProps<{ text: string }>()
 
 interface Gradient {
   from: string
@@ -28,6 +28,9 @@ const current = ref(0)
 const next = ref(1)
 const fading = ref(false)
 const animated = ref(true)
+
+/** One typewriter step per character (hero-type / hero-cursor in global.css) */
+const typingStyle = { '--chars': props.text.length }
 
 const gradientStyle = (g: Gradient) => ({
   backgroundImage: `linear-gradient(to right, ${g.from}, ${g.to})`,
@@ -73,34 +76,40 @@ onMounted(() => setAccentVar(gradients[current.value]))
 </script>
 
 <template>
-  <button
-    type="button"
-    class="relative inline-flex cursor-pointer select-none"
-    title="Click me!"
-    @click="advance"
-  >
-    <span
-      class="font-heading-solid"
-      :class="[
-        fading ? 'opacity-0' : 'opacity-100',
-        animated &&
-          'transition-opacity duration-(--hero-fade-duration) motion-reduce:transition-none'
-      ]"
-      :style="gradientStyle(gradients[current])"
+  <span class="relative inline-flex" :style="typingStyle">
+    <button
+      type="button"
+      class="hero-type relative inline-flex cursor-pointer select-none"
+      title="Click me!"
+      @click="advance"
     >
-      {{ text }}
-    </span>
+      <span
+        class="font-heading-solid"
+        :class="[
+          fading ? 'opacity-0' : 'opacity-100',
+          animated &&
+            'transition-opacity duration-(--hero-fade-duration) motion-reduce:transition-none'
+        ]"
+        :style="gradientStyle(gradients[current])"
+      >
+        {{ text }}
+      </span>
+      <span
+        class="font-heading-solid absolute inset-0"
+        aria-hidden="true"
+        :class="[
+          fading ? 'opacity-100' : 'opacity-0',
+          animated &&
+            'transition-opacity duration-(--hero-fade-duration) motion-reduce:transition-none'
+        ]"
+        :style="gradientStyle(gradients[next])"
+      >
+        {{ text }}
+      </span>
+    </button>
     <span
-      class="font-heading-solid absolute inset-0"
+      class="hero-cursor pointer-events-none absolute inset-y-[0.1em] w-[0.5em] bg-hero-accent"
       aria-hidden="true"
-      :class="[
-        fading ? 'opacity-100' : 'opacity-0',
-        animated &&
-          'transition-opacity duration-(--hero-fade-duration) motion-reduce:transition-none'
-      ]"
-      :style="gradientStyle(gradients[next])"
-    >
-      {{ text }}
-    </span>
-  </button>
+    />
+  </span>
 </template>

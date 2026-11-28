@@ -1,0 +1,28 @@
+---
+import ShadeText from './ShadeText.astro'
+
+interface Props {
+  name: string
+}
+
+const { name } = Astro.props
+---
+
+{/*
+  Plays the intro once per session. Inline and placed before the hero so it runs before the
+  hero is parsed: the flag is on <html> before any intro animation starts (see global.css).
+*/}
+<script is:inline>
+  try {
+    if (sessionStorage.getItem('hero-intro-seen')) {
+      document.documentElement.toggleAttribute('data-hero-intro-seen', true)
+    } else {
+      sessionStorage.setItem('hero-intro-seen', '1')
+    }
+  } catch (_) {}
+</script>
+
+<h1 data-hero-name class="text-4xl sm:text-5xl md:text-6xl leading-tight mb-6">
+  <ShadeText text={name} dot split letterClass="hero-drop" />
+</h1>
+

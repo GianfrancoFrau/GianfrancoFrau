@@ -4,7 +4,7 @@ import SiteHeader from '../components/SiteHeader.astro'
 import SiteFooter from '../components/SiteFooter.astro'
 import AnimatedTitle from '../components/islands/AnimatedTitle.vue'
 import SectionHeading from '../components/SectionHeading.astro'
-import ShadeText from '../components/ShadeText.astro'
+import HeroName from '../components/HeroName.astro'
 import ProjectCard from '../components/ProjectCard.astro'
 import ExperienceList from '../components/ExperienceList.astro'
 import ContactLinks from '../components/ContactLinks.astro'
@@ -22,31 +22,34 @@ const projects = allProjects.sort((a, b) => a.data.position - b.data.position)
     <SiteHeader />
 
     <section class="max-w-3xl mx-auto w-full px-4 pt-24 pb-20">
-      <h1 class="text-4xl sm:text-5xl md:text-6xl leading-tight mb-6">
-        <ShadeText text="Gianfranco Frau" dot />
-      </h1>
+      <HeroName name="Gianfranco Frau" />
       <p class="flex items-baseline text-2xl sm:text-3xl leading-tight mb-6">
         <AnimatedTitle client:load text="A Web Developer" />
-        <span class="font-heading-solid text-hero-accent">.</span>
+        <span class="hero-reveal font-heading-solid text-hero-accent [--d:var(--hero-cursor-end)]">
+          .
+        </span>
       </p>
-      <p class="text-lg font-bold uppercase text-muted-foreground leading-relaxed text-balance mb-8">
+      <p class="hero-reveal text-lg font-bold uppercase text-muted-foreground leading-relaxed text-balance mb-8 [--d:var(--hero-subtitle-end)]">
         I design and build
         <HeroTerm
           term="web platforms"
           hint="Large systems with many users, roles and integrations, built to grow over time."
-        />,
+        />
+        ,
         <HeroTerm
           term="APIs"
           hint="The interfaces that let apps and services talk to each other: REST, webhooks, integrations."
-        />,
+        />
+        ,
         <HeroTerm term="websites" hint="Fast and accessible web sites." />
         and
         <HeroTerm
           term="applications"
           hint="Interactive web apps and tools that solve a specific problem."
-        />.
+        />
+        .
       </p>
-      <div class="flex flex-wrap gap-2">
+      <div class="hero-reveal flex flex-wrap gap-2 [--d:calc(var(--hero-subtitle-end)+150ms)]">
         <a href="#contacts" class="btn btn-primary">
           <IconMail class="w-4 h-4" />
           Get in touch
