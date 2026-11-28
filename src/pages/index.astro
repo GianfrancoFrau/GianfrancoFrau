@@ -94,7 +94,7 @@ const projects = allProjects.sort((a, b) => a.data.position - b.data.position)
 
       <section id="projects">
         <SectionHeading title="projects" />
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-4">
           {projects.map((project) => (
             <ProjectCard project={project} />
           ))}

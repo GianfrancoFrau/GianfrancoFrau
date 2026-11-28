@@ -1,0 +1,32 @@
+---
+import { Image } from 'astro:assets'
+import type { CollectionEntry } from 'astro:content'
+
+interface Props {
+  screenshot: CollectionEntry<'projects'>['data']['screenshots'][number]
+  class?: string
+  widths?: number[]
+  sizes?: string
+}
+
+const { screenshot, class: className, widths, sizes } = Astro.props
+const { src, srcDark, alt } = screenshot
+const imageClass = ['border border-border', className]
+---
+
+<Image
+  src={src}
+  alt={alt}
+  widths={widths}
+  sizes={sizes}
+  class:list={[imageClass, srcDark && 'dark:hidden']}
+/>
+{srcDark && (
+  <Image
+    src={srcDark}
+    alt={alt}
+    widths={widths}
+    sizes={sizes}
+    class:list={[imageClass, 'hidden dark:block']}
+  />
+)}

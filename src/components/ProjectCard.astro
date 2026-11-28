@@ -2,6 +2,7 @@
 import ProjectIcon from './ProjectIcon.astro'
 import ProjectLinks from './ProjectLinks.astro'
 import ProjectMeta from './ProjectMeta.astro'
+import ShadeText from './ShadeText.astro'
 import type { CollectionEntry } from 'astro:content'
 
 interface Props {
@@ -9,31 +10,45 @@ interface Props {
 }
 
 const { project } = Astro.props
-const { title, description, tagline, url, repo } = project.data
+const { title, description, tagline, color, url, repo } = project.data
+
+// A project with its own website links there; the others open their page on this site
+const link = url
+  ? { href: url, target: '_blank', rel: 'noopener noreferrer' }
+  : { href: `/projects/${project.id}` }
+
+// Tints the shadow and the title dot with the project color
+const accentStyle = color ? { '--hero-accent': color } : undefined
 ---
 
-<article class="group relative flex flex-col gap-3 p-4 border border-border bg-card hover:bg-accent/50 transition-colors">
+<article
+  style={accentStyle}
+  class:list={[
+    'group relative flex flex-col gap-4 p-5 sm:p-6 border border-border bg-card transition',
+    'shadow-[4px_4px_0_var(--hero-accent,var(--signal))]',
+    'hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--hero-accent,var(--signal))]',
+    'has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ring'
+  ]}
+>
   <div class="flex items-center gap-4">
     <ProjectIcon project={project} size="md" />
     <div class="min-w-0 space-y-1">
-      <h3 class="font-semibold leading-tight">
+      <h3 class="text-3xl leading-tight">
         {/* Stretched link: the ::after overlay makes the whole card clickable */}
-        <a
-          href={`/projects/${project.id}`}
-          class="group-hover:underline underline-offset-4 after:absolute after:inset-0"
-        >
-          {title}
+        <a {...link} class="after:absolute after:inset-0 focus-visible:outline-none">
+          <ShadeText text={title} dot />
         </a>
       </h3>
       <ProjectMeta project={project} short />
     </div>
   </div>
 
-  <p class="text-sm text-muted-foreground leading-relaxed">{tagline ?? description}</p>
+  {tagline && <p class="text-lg font-semibold leading-snug">{tagline}</p>}
+  <p class="text-muted-foreground leading-relaxed">{description}</p>
 
   {(url || repo) && (
-    <div class="relative z-10 mt-auto self-start">
-      <ProjectLinks url={url} repo={repo} />
+    <div class="relative z-10 self-start">
+      <ProjectLinks url={url} repo={repo} variant="cta" />
     </div>
   )}
 </article>

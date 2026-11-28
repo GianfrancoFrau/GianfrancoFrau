@@ -1,21 +1,38 @@
 ---
-title: 'Mark'
-description: "I've always saved a huge number of links and bookmarks in Google Chrome. I built a small extension to help manage them more easily."
+title: 'mark'
+description: "I've always saved a huge number of links in Chrome, and its bookmark manager is a long list in a small page. mark opens the same bookmarks in a fast, full-window manager: folders, instant search, sorting, a grid of page previews, bulk editing and a broken links checker. No servers, no account, no tracking."
 position: 1
-# TODO(copy): placeholder values below, rewrite with real data
-tagline: 'Bookmarks, finally under control.'
-color: 'oklch(0.55 0.15 250)'
+tagline: 'A smart bookmark manager.'
+color: '#d9634c'
+icon: '../../assets/projects/mark/icon.svg'
+url: 'https://mark-bookmarks.netlify.app/'
 platform: 'Chrome extension'
-status: 'active'
-stack: ['Vue', 'TypeScript']
+status: 'wip'
+since: 2026
+stack: ['Vue', 'Pinia', 'TypeScript', 'Vite', 'Manifest V3']
+screenshots:
+  - src: '../../assets/projects/mark/list-light.jpg'
+    srcDark: '../../assets/projects/mark/list-dark.jpg'
+    alt: "mark's list view: the folder tree on the left, bookmarks with their domains on the right"
+  - src: '../../assets/projects/mark/grid-light.jpg'
+    srcDark: '../../assets/projects/mark/grid-dark.jpg'
+    alt: 'Grid view with a picture and description for each page'
+  - src: '../../assets/projects/mark/links-light.jpg'
+    srcDark: '../../assets/projects/mark/links-dark.jpg'
+    alt: 'The broken links checker halfway through a scan'
 features:
-  - title: 'Fast search'
-    text: 'Find any saved link by title or URL as you type.'
-  - title: 'Bulk cleanup'
-    text: 'Spot duplicates and dead links and remove them in one go.'
-changelog:
-  - version: '1.0.0'
-    date: 2026-01-01
-    notes:
-      - 'First release.'
+  - title: 'Find anything'
+    text: 'Search titles and addresses as you type, with the match highlighted. Sort by title, site or date, or jump to a letter.'
+  - title: 'List or grid'
+    text: "A compact list, or cards with each page's picture and description. Previews are optional and off until you turn them on."
+  - title: 'Edit in place'
+    text: 'Open, copy, edit or delete from the side drawer, rename inline with F2, drag bookmarks onto folders and reorder your folders.'
+  - title: 'Tidy up in bulk'
+    text: 'Select with Shift-click or ⌘A and delete together, with a JSON backup offered first.'
+  - title: 'Find broken links'
+    text: "Check every bookmark and list the pages that are gone and the sites that don't answer. Pause, resume later, recheck or delete what it finds."
+  - title: 'Take it with you'
+    text: 'Export everything as JSON, or as an HTML file Chrome, Firefox and Safari can import.'
+  - title: 'Private by design'
+    text: 'Your bookmarks stay in Chrome: no backend, no copy elsewhere, nothing collected or shared.'
 ---

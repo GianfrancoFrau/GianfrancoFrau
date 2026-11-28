@@ -15,7 +15,10 @@ const projects = defineCollection({
       /** Any CSS color: tints the placeholder icon when no `icon` is set */
       color: z.string().optional(),
       icon: image().optional(),
-      screenshots: z.array(z.object({ src: image(), alt: z.string() })).default([]),
+      /** `srcDark` replaces `src` in dark mode */
+      screenshots: z
+        .array(z.object({ src: image(), srcDark: image().optional(), alt: z.string() }))
+        .default([]),
       platform: z.string().optional(),
       status: z.enum(['active', 'wip', 'archived']).optional(),
       since: z.number().int().optional(),

@@ -1,10 +1,10 @@
 ---
-import { Image } from 'astro:assets'
 import { getCollection, type CollectionEntry } from 'astro:content'
 import PageLayout from './PageLayout.astro'
 import ProjectIcon from '../components/ProjectIcon.astro'
 import ProjectLinks from '../components/ProjectLinks.astro'
 import ProjectMeta from '../components/ProjectMeta.astro'
+import ProjectScreenshot from '../components/ProjectScreenshot.astro'
 import SectionHeading from '../components/SectionHeading.astro'
 import ShadeText from '../components/ShadeText.astro'
 
@@ -77,8 +77,8 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10)
     <div class="space-y-16">
       {screenshots.length > 0 && (
         <div class="space-y-6">
-          {screenshots.map(({ src, alt }) => (
-            <Image src={src} alt={alt} class="w-full h-auto border border-border pixel-shadow" />
+          {screenshots.map((screenshot) => (
+            <ProjectScreenshot screenshot={screenshot} class="w-full h-auto pixel-shadow" />
           ))}
         </div>
       )}
