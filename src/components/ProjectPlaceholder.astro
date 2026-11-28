@@ -1,0 +1,103 @@
+---
+/** Always the last slide of the projects gallery: a teaser for what's next, not a link */
+
+const COLUMNS = 9
+const ROWS = 5
+
+// Diagonal wave: a cell's rank is its distance from the top-left corner, so each anti-diagonal
+// lights up together
+const ranks = Array.from(
+  { length: ROWS * COLUMNS },
+  (_, i) => (i % COLUMNS) + Math.floor(i / COLUMNS)
+)
+---
+
+<div
+  data-placeholder
+  class="flex-1 min-h-48 flex flex-col items-center justify-center gap-6 p-5 border-2 border-dashed border-border text-center"
+>
+  <div class="matrix" style={`--columns:${COLUMNS}`} aria-hidden="true">
+    {ranks.map((rank) => (
+      <span class="cell" style={`--rank:${rank}`} />
+    ))}
+  </div>
+  <p class="font-heading-solid text-xl leading-snug">
+    Next is coming<span class="block-cursor" aria-hidden="true"></span>
+  </p>
+</div>
+
+<style>
+  .matrix {
+    --size: 12px;
+    --off: color-mix(in oklab, var(--color-border) 60%, transparent);
+    display: grid;
+    grid-template-columns: repeat(var(--columns), var(--size));
+    gap: 3px;
+  }
+
+  .cell {
+    width: var(--size);
+    height: var(--size);
+    background: var(--color-signal);
+  }
+
+  .block-cursor {
+    display: inline-block;
+    width: 0.5em;
+    height: 0.9em;
+    margin-left: 0.15em;
+    vertical-align: -0.05em;
+    background: var(--color-signal);
+  }
+
+  /*
+    One 4s cycle per cell: flash, fill, hold, empty. Offsetting each cell by its rank (13 ranks ×
+    90ms) turns it into a wave that fills the matrix corner to corner, then empties it the same way.
+    It only runs while the slide is on screen (`data-visible`), so it restarts from an empty matrix
+    each time the slide scrolls in. With reduced motion, or off screen, the matrix stays full.
+  */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-visible] .cell {
+      animation: cell-cycle 4s steps(1, end) calc(var(--rank) * 90ms) infinite backwards;
+    }
+    [data-visible] .block-cursor {
+      animation: blink 1s step-end infinite;
+    }
+  }
+
+  @keyframes cell-cycle {
+    0%,
+    8% {
+      background: var(--off);
+    }
+    10% {
+      background: var(--color-foreground);
+    }
+    12%,
+    62% {
+      background: var(--color-signal);
+    }
+    64%,
+    to {
+      background: var(--off);
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  // Lets the animation run only while the placeholder is visible
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      target.toggleAttribute('data-visible', isIntersecting)
+    }
+  })
+  document
+    .querySelectorAll('[data-placeholder]')
+    .forEach((placeholder) => observer.observe(placeholder))
+</script>

@@ -6,16 +6,17 @@ import AnimatedTitle from '../components/islands/AnimatedTitle.vue'
 import SectionHeading from '../components/SectionHeading.astro'
 import HeroName from '../components/HeroName.astro'
 import DotSpotlight from '../components/DotSpotlight.astro'
-import ProjectCard from '../components/ProjectCard.astro'
+import ProjectGallery from '../components/ProjectGallery.astro'
 import ExperienceList from '../components/ExperienceList.astro'
 import ContactLinks from '../components/ContactLinks.astro'
 import HeroTerm from '../components/HeroTerm.astro'
 import IconLinkedin from '../components/icons/IconLinkedin.astro'
 import IconMail from '../components/icons/IconMail.astro'
 import { getCollection } from 'astro:content'
+import { byNewest } from '../lib/projects'
 
 const allProjects = await getCollection('projects')
-const projects = allProjects.sort((a, b) => a.data.position - b.data.position)
+const projects = allProjects.sort(byNewest)
 ---
 
 <BaseLayout>
@@ -93,12 +94,7 @@ const projects = allProjects.sort((a, b) => a.data.position - b.data.position)
       </section>
 
       <section id="projects">
-        <SectionHeading title="projects" />
-        <div class="grid gap-4">
-          {projects.map((project) => (
-            <ProjectCard project={project} />
-          ))}
-        </div>
+        <ProjectGallery projects={projects} />
       </section>
 
       <section id="contacts">

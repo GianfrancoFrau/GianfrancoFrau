@@ -8,7 +8,11 @@ const projects = defineCollection({
     z.object({
       title: z.string(),
       description: z.string(),
-      position: z.number(),
+      /** Quoted 'YYYY-MM' (or 'YYYY-MM-DD'); orders the projects, newest first */
+      published: z
+        .string()
+        .regex(/^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$/, "Use 'YYYY-MM' or 'YYYY-MM-DD'")
+        .transform((value) => new Date(value)),
       url: z.string().url().optional(),
       repo: z.string().url().optional(),
       tagline: z.string().optional(),
@@ -21,7 +25,6 @@ const projects = defineCollection({
         .default([]),
       platform: z.string().optional(),
       status: z.enum(['active', 'wip', 'archived']).optional(),
-      since: z.number().int().optional(),
       stack: z.array(z.string()).default([]),
       features: z.array(z.object({ title: z.string(), text: z.string() })).default([]),
       changelog: z

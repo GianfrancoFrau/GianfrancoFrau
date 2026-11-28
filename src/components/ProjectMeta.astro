@@ -3,18 +3,18 @@ import type { CollectionEntry } from 'astro:content'
 
 interface Props {
   project: CollectionEntry<'projects'>
-  /** Short form drops year and stack, for cards */
+  /** Short form drops the stack, for cards */
   short?: boolean
 }
 
 const { project, short = false } = Astro.props
-const { platform, since, status, stack } = project.data
+const { platform, published, status, stack } = project.data
 
 const statusLabels = { active: 'active', wip: 'work in progress', archived: 'archived' }
 
 const facts = [
   platform,
-  !short && since && `since ${since}`,
+  published.getUTCFullYear(),
   status && statusLabels[status],
   !short && stack.length > 0 && stack.join(', ')
 ].filter(Boolean)

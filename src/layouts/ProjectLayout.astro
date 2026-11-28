@@ -1,6 +1,7 @@
 ---
 import { getCollection, type CollectionEntry } from 'astro:content'
 import PageLayout from './PageLayout.astro'
+import { byNewest } from '../lib/projects'
 import ProjectIcon from '../components/ProjectIcon.astro'
 import ProjectLinks from '../components/ProjectLinks.astro'
 import ProjectMeta from '../components/ProjectMeta.astro'
@@ -27,7 +28,7 @@ const sections = [
 
 const otherProjects = (await getCollection('projects'))
   .filter((other) => other.id !== project.id)
-  .sort((a, b) => a.data.position - b.data.position)
+  .sort(byNewest)
 
 // Tints the accent dots on the page with the project color
 const accentStyle = color ? { '--hero-accent': color } : undefined

@@ -1,0 +1,116 @@
+---
+import ProjectCard from './ProjectCard.astro'
+import ProjectPlaceholder from './ProjectPlaceholder.astro'
+import SectionHeading from './SectionHeading.astro'
+import type { CollectionEntry } from 'astro:content'
+
+interface Props {
+  projects: CollectionEntry<'projects'>[]
+  /** Prefix for the track id the arrows point to; must be unique on the page */
+  id?: string
+}
+
+const { projects, id = 'projects' } = Astro.props
+const trackId = `${id}-track`
+// One slide per view: each one fills the track, the arrows and the scroll move between them
+const slideClass = 'flex shrink-0 snap-start basis-full'
+// aria-disabled, not disabled: a disabled button would drop keyboard focus at either end
+const arrowClass =
+  'btn btn-outline px-3 font-mono aria-disabled:opacity-50 aria-disabled:cursor-default aria-disabled:hover:bg-card'
+---
+
+<div data-gallery>
+  <SectionHeading title="projects">
+    <div class="flex gap-2">
+      <button
+        type="button"
+        data-gallery-prev
+        aria-controls={trackId}
+        aria-label="Previous project"
+        class={arrowClass}
+      >
+        ←
+      </button>
+      <button
+        type="button"
+        data-gallery-next
+        aria-controls={trackId}
+        aria-label="Next project"
+        class={arrowClass}
+      >
+        →
+      </button>
+    </div>
+  </SectionHeading>
+
+  {/* Bleeds into the page gutter; the padding leaves room for the cards' pixel shadow */}
+  <div
+    id={trackId}
+    data-gallery-track
+    role="region"
+    aria-label="Projects"
+    tabindex="0"
+    class="gallery-track flex gap-8 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 pt-1 pb-4 scroll-px-4 focus-visible:outline-2 focus-visible:outline-ring"
+  >
+    {projects.map((project) => (
+      <div class={slideClass}>
+        <ProjectCard project={project} />
+      </div>
+    ))}
+    <div class={slideClass}>
+      <ProjectPlaceholder />
+    </div>
+  </div>
+</div>
+
+<style>
+  .gallery-track {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .gallery-track {
+      scroll-behavior: smooth;
+    }
+  }
+</style>
+
+<script>
+  /** Wires the arrow buttons: one slide per click, marked disabled at either end */
+  function initGallery(root: HTMLElement) {
+    const track = root.querySelector<HTMLElement>('[data-gallery-track]')
+    const prev = root.querySelector<HTMLButtonElement>('[data-gallery-prev]')
+    const next = root.querySelector<HTMLButtonElement>('[data-gallery-next]')
+    if (!track || !prev || !next) return
+
+    const slideStep = () => {
+      const first = track.firstElementChild as HTMLElement | null
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0
+      return first ? first.offsetWidth + gap : track.clientWidth
+    }
+
+    const isDisabled = (button: HTMLButtonElement) =>
+      button.getAttribute('aria-disabled') === 'true'
+
+    const update = () => {
+      // 1px tolerance: scroll positions can be fractional at some zoom levels
+      prev.setAttribute('aria-disabled', String(track.scrollLeft <= 1))
+      next.setAttribute(
+        'aria-disabled',
+        String(track.scrollLeft + track.clientWidth >= track.scrollWidth - 1)
+      )
+    }
+
+    const scrollBySlides = (button: HTMLButtonElement, direction: 1 | -1) => {
+      if (!isDisabled(button)) track.scrollBy({ left: direction * slideStep() })
+    }
+
+    prev.addEventListener('click', () => scrollBySlides(prev, -1))
+    next.addEventListener('click', () => scrollBySlides(next, 1))
+    track.addEventListener('scroll', update, { passive: true })
+    new ResizeObserver(update).observe(track)
+    update()
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach(initGallery)
+</script>
