@@ -1,0 +1,77 @@
+---
+/**
+ * Lights up the background dots around the mouse pointer. Must be the first child of a
+ * `relative` wrapper that starts at the top-left of the document: its dot grid then lines up
+ * with the one on <body> (global.css), and page coordinates can be used as-is for the mask.
+ */
+---
+
+<div data-dot-spotlight aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10"></div>
+
+<style>
+  [data-dot-spotlight] {
+    display: none;
+    opacity: 0;
+    transition: opacity 300ms var(--ease-out);
+    /* Same 16px tiles as the body grid, so each lit dot sits exactly on a body dot */
+    background-image: radial-gradient(var(--hero-accent, var(--signal)) 1.5px, transparent 1.5px);
+    background-size: 16px 16px;
+    mask-image: radial-gradient(
+      circle 180px at var(--spot-x, -999px) var(--spot-y, -999px),
+      #000,
+      transparent
+    );
+  }
+
+  [data-dot-spotlight][data-active] {
+    opacity: 1;
+  }
+
+  /* Mouse-only and motion-safe; the script checks the same query */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    [data-dot-spotlight] {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  const ENABLED_QUERY =
+    '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+
+  const spotlight = document.querySelector<HTMLElement>('[data-dot-spotlight]')
+
+  if (spotlight && matchMedia(ENABLED_QUERY).matches) {
+    let clientX = 0
+    let clientY = 0
+    let frame = 0
+
+    // Viewport coordinates are kept and turned into page coordinates on each frame,
+    // so the spotlight stays under the pointer while the page scrolls
+    const render = () => {
+      frame = 0
+      spotlight.style.setProperty('--spot-x', `${clientX + window.scrollX}px`)
+      spotlight.style.setProperty('--spot-y', `${clientY + window.scrollY}px`)
+    }
+    const scheduleRender = () => {
+      frame ||= requestAnimationFrame(render)
+    }
+
+    document.addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerType !== 'mouse') return
+        clientX = event.clientX
+        clientY = event.clientY
+        spotlight.toggleAttribute('data-active', true)
+        scheduleRender()
+      },
+      { passive: true }
+    )
+    window.addEventListener('scroll', scheduleRender, { passive: true })
+    // relatedTarget is null only when the pointer leaves the window
+    document.addEventListener('mouseout', (event) => {
+      if (!event.relatedTarget) spotlight.removeAttribute('data-active')
+    })
+  }
+</script>

@@ -4,8 +4,9 @@ interface Props {
   /** Appends an accent-colored dot, e.g. "Gianfranco Frau." */
   dot?: boolean
   /**
-   * Wraps every letter in its own `[data-letter]` span, indexed by `--i`, so it can be animated
-   * on its own. Words never break mid-word, and screen readers get the plain text.
+   * Wraps every letter in its own `[data-letter]` span, indexed by `--i` and carrying its glyph in
+   * `data-char`, so it can be animated on its own. Words never break mid-word, and screen readers
+   * get the plain text.
    */
   split?: boolean
   /** Extra classes for each letter span; only with `split` */
@@ -30,7 +31,7 @@ const dotIndex = letterIndex
           <>
             {w > 0 && ' '}
             <!-- prettier-ignore -->
-            <span class="inline-block whitespace-nowrap">{letters.map(({ char, i }) => <span data-letter class:list={['inline-block', letterClass]} style={`--i:${i}`}>{char}</span>)}{dot && w === words.length - 1 && <span data-letter data-shade-dot class:list={['inline-block text-hero-accent', letterClass]} style={`--i:${dotIndex}`}>.</span>}</span>
+            <span class="inline-block whitespace-nowrap">{letters.map(({ char, i }) => <span data-letter data-char={char} class:list={['inline-block', letterClass]} style={`--i:${i}`}>{char}</span>)}{dot && w === words.length - 1 && <span data-letter data-char="." data-shade-dot class:list={['inline-block text-hero-accent', letterClass]} style={`--i:${dotIndex}`}>.</span>}</span>
           </>
         ))}
       </span>

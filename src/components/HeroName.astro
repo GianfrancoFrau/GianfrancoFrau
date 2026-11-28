@@ -89,3 +89,18 @@ const { name } = Astro.props
   }
 </script>
 
+<style>
+  /*
+    Bungee Shade only draws outlines and the extrusion: the letter faces are hollow, so the dot
+    grid and the spotlight showed through them. Bungee is its matching solid layer (same metrics):
+    drawn in the background color under each letter, it fills the faces.
+  */
+  h1 :global([data-letter])::before {
+    content: attr(data-char);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    font-family: var(--font-heading-solid);
+    color: var(--background);
+  }
+</style>

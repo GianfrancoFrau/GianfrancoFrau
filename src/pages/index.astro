@@ -5,6 +5,7 @@ import SiteFooter from '../components/SiteFooter.astro'
 import AnimatedTitle from '../components/islands/AnimatedTitle.vue'
 import SectionHeading from '../components/SectionHeading.astro'
 import HeroName from '../components/HeroName.astro'
+import DotSpotlight from '../components/DotSpotlight.astro'
 import ProjectCard from '../components/ProjectCard.astro'
 import ExperienceList from '../components/ExperienceList.astro'
 import ContactLinks from '../components/ContactLinks.astro'
@@ -18,7 +19,8 @@ const projects = allProjects.sort((a, b) => a.data.position - b.data.position)
 ---
 
 <BaseLayout>
-  <div class="min-h-screen flex flex-col">
+  <div class="relative min-h-screen flex flex-col">
+    <DotSpotlight />
     <SiteHeader />
 
     <section class="max-w-3xl mx-auto w-full px-4 pt-24 pb-20">
