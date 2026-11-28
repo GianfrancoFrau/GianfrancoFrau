@@ -23,6 +23,69 @@ const { name } = Astro.props
 </script>
 
 <h1 data-hero-name class="text-4xl sm:text-5xl md:text-6xl leading-tight mb-6">
-  <ShadeText text={name} dot split letterClass="hero-drop" />
+  <ShadeText text={name} dot split letterClass="hero-drop relative" />
 </h1>
+
+<script>
+  /*
+    Letters hop like a block hit from below, on hover with a mouse and on click or tap.
+    Only the trailing box (the accent dot) pops a coin when clicked.
+    Driven by the Web Animations API on purpose: swapping the CSS `animation` instead would
+    restart the intro's hero-drop once the bump ended.
+  */
+  const BUMP: Keyframe[] = [
+    { transform: 'translateY(0)' },
+    { transform: 'translateY(-0.2em)' },
+    { transform: 'translateY(0)' }
+  ]
+  const COIN: Keyframe[] = [
+    { transform: 'translateY(0)', opacity: 1 },
+    { transform: 'translateY(-0.8em)', opacity: 1, offset: 0.7 },
+    { transform: 'translateY(-1em)', opacity: 0 }
+  ]
+  const COIN_CLASSES =
+    'pointer-events-none absolute bottom-full left-1/2 size-[max(0.15em,6px)] -translate-x-1/2 bg-hero-accent pixel-shadow-sm'
+
+  /** True while the intro drop or a previous bump is still playing on this letter */
+  const isAnimating = (letter: Element) =>
+    letter.getAnimations().some((animation) => animation.playState === 'running')
+
+  /** Clicks during the intro are ignored, so coins never pop out of a falling letter */
+  const isIntroPlaying = (letter: Element) =>
+    letter
+      .getAnimations()
+      .some((animation) => animation instanceof CSSAnimation && animation.playState === 'running')
+
+  function bump(letter: HTMLElement) {
+    if (isAnimating(letter)) return
+    letter.animate(BUMP, { duration: 220, easing: 'steps(4)' })
+  }
+
+  function popCoin(letter: HTMLElement) {
+    const coin = document.createElement('span')
+    coin.className = COIN_CLASSES
+    letter.append(coin)
+    coin.animate(COIN, { duration: 450, easing: 'steps(6)' }).onfinish = () => coin.remove()
+  }
+
+  const name = document.querySelector<HTMLElement>('[data-hero-name]')
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  if (name && !reducedMotion) {
+    const letterAt = (event: Event) =>
+      (event.target as Element).closest<HTMLElement>('[data-letter]')
+
+    name.addEventListener('pointerover', (event) => {
+      if (event.pointerType !== 'mouse') return
+      const letter = letterAt(event)
+      if (letter) bump(letter)
+    })
+    name.addEventListener('click', (event) => {
+      const letter = letterAt(event)
+      if (!letter || isIntroPlaying(letter)) return
+      bump(letter)
+      if (letter.hasAttribute('data-shade-dot')) popCoin(letter)
+    })
+  }
+</script>
 
