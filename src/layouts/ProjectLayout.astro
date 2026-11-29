@@ -1,7 +1,7 @@
 ---
 import { getCollection, type CollectionEntry } from 'astro:content'
 import PageLayout from './PageLayout.astro'
-import { byNewest } from '../lib/projects'
+import { byNewest, projectLink } from '../lib/projects'
 import ProjectIcon from '../components/ProjectIcon.astro'
 import ProjectLinks from '../components/ProjectLinks.astro'
 import ProjectMeta from '../components/ProjectMeta.astro'
@@ -14,15 +14,16 @@ interface Props {
 }
 
 const { project } = Astro.props
-const { title, description, tagline, color, icon, url, repo, screenshots, features, changelog } =
+const { title, description, tagline, color, url, repo, screenshots, features, changelog } =
   project.data
 
-const hasTips = Boolean(project.body?.trim())
+// The Markdown body tells the story of the project: what it solves and how it is built
+const hasAbout = Boolean(project.body?.trim())
 const releases = [...changelog].sort((a, b) => b.date.getTime() - a.date.getTime())
 
 const sections = [
+  { id: 'about', show: hasAbout },
   { id: 'features', show: features.length > 0 },
-  { id: 'tips', show: hasTips },
   { id: 'changelog', show: releases.length > 0 }
 ].filter((section) => section.show)
 
@@ -35,7 +36,7 @@ const accentStyle = color ? { '--hero-accent': color } : undefined
 const formatDate = (date: Date) => date.toISOString().slice(0, 10)
 ---
 
-<PageLayout title={title} description={tagline ?? description} image={icon?.src}>
+<PageLayout title={title} description={tagline ?? description}>
   <article class="[&_section]:scroll-mt-28" style={accentStyle}>
     <nav
       aria-label={`${title} sections`}
@@ -84,6 +85,15 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10)
         </div>
       )}
 
+      {hasAbout && (
+        <section id="about">
+          <SectionHeading title="about" />
+          <div class="prose prose-zinc dark:prose-invert max-w-none">
+            <slot />
+          </div>
+        </section>
+      )}
+
       {features.length > 0 && (
         <section id="features">
           <SectionHeading title="features" />
@@ -95,15 +105,6 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10)
               </li>
             ))}
           </ul>
-        </section>
-      )}
-
-      {hasTips && (
-        <section id="tips">
-          <SectionHeading title="tips" />
-          <div class="prose prose-zinc dark:prose-invert max-w-none">
-            <slot />
-          </div>
         </section>
       )}
 
@@ -162,7 +163,7 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10)
             {otherProjects.map((other) => (
               <li>
                 <a
-                  href={`/projects/${other.id}`}
+                  {...projectLink(other)}
                   class="flex items-center gap-3 p-3 border border-border bg-card hover:bg-accent transition-colors"
                 >
                   <ProjectIcon project={other} size="sm" />

@@ -3,6 +3,7 @@ import ProjectIcon from './ProjectIcon.astro'
 import ProjectLinks from './ProjectLinks.astro'
 import ProjectMeta from './ProjectMeta.astro'
 import ShadeText from './ShadeText.astro'
+import { projectLink } from '../lib/projects'
 import type { CollectionEntry } from 'astro:content'
 
 interface Props {
@@ -11,11 +12,6 @@ interface Props {
 
 const { project } = Astro.props
 const { title, description, tagline, url, repo } = project.data
-
-// A project with its own website links there; the others open their page on this site
-const link = url
-  ? { href: url, target: '_blank', rel: 'noopener noreferrer' }
-  : { href: `/projects/${project.id}` }
 ---
 
 <article
@@ -31,7 +27,10 @@ const link = url
     <div class="min-w-0 space-y-1">
       <h3 class="text-3xl leading-tight">
         {/* Stretched link: the ::after overlay makes the whole card clickable */}
-        <a {...link} class="after:absolute after:inset-0 focus-visible:outline-none">
+        <a
+          {...projectLink(project)}
+          class="after:absolute after:inset-0 focus-visible:outline-none"
+        >
           <ShadeText text={title} dot />
         </a>
       </h3>

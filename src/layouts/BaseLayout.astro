@@ -1,25 +1,30 @@
 ---
+import '@fontsource/inter/400.css'
+import '@fontsource/inter/500.css'
+import '@fontsource/inter/600.css'
+import '@fontsource/inter/700.css'
+import '@fontsource/bungee/400.css'
+import '@fontsource/bungee-shade/400.css'
 import '../styles/global.css'
 import { DEFAULT_PALETTE, PALETTES, PALETTE_STORAGE_KEY } from '../data/palettes'
 
 interface Props {
   title?: string
   description?: string
-  image?: string
+  /** Keeps the page out of search results and drops its canonical URL, e.g. for the 404 page */
+  noindex?: boolean
 }
 
-const DEFAULT_OG_IMAGE = '/images/logo/og-nodot-light-1200x630.png'
+// PNG on purpose: most social networks and chat apps don't render SVG previews
+const OG_IMAGE = '/images/logo/og-nodot-light-1200x630.png'
 
 const {
   title = 'Gianfranco Frau',
   description = 'Backend web developer based in Cagliari, Sardinia.',
-  image = DEFAULT_OG_IMAGE
+  noindex = false
 } = Astro.props
 
-const ogImage = new URL(image, Astro.site)
-// Pages may pass their own image (e.g. a project icon) whose size is unknown
-const isDefaultOgImage = image === DEFAULT_OG_IMAGE
-
+const ogImage = new URL(OG_IMAGE, Astro.site)
 const pageTitle = title === 'Gianfranco Frau' ? title : `${title} — Gianfranco Frau`
 const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 const paletteIds = PALETTES.map((palette) => palette.id)
@@ -35,13 +40,18 @@ const paletteIds = PALETTES.map((palette) => palette.id)
       Anti-FOUC: dark and the default palette are hardcoded on <html>.
       The script only applies what the user explicitly saved.
     -->
-    <script is:inline define:vars={{ paletteIds, paletteKey: PALETTE_STORAGE_KEY }}>
+    <script
+      is:inline
+      data-palette-ids={JSON.stringify(paletteIds)}
+      data-palette-key={PALETTE_STORAGE_KEY}
+    >
       try {
+        const { paletteIds, paletteKey } = document.currentScript.dataset
         if (localStorage.getItem('theme') === 'light') {
           document.documentElement.classList.remove('dark')
         }
         const palette = localStorage.getItem(paletteKey)
-        if (paletteIds.includes(palette)) {
+        if (JSON.parse(paletteIds).includes(palette)) {
           document.documentElement.dataset.palette = palette
         }
       } catch (_) {}
@@ -50,23 +60,21 @@ const paletteIds = PALETTES.map((palette) => palette.id)
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content="Gianfranco Frau" />
-    <link rel="canonical" href={canonicalURL} />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <link rel="canonical" href={canonicalURL} />
+    )}
 
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:type" content="website" />
     <meta property="og:image" content={ogImage} />
-    {
-      isDefaultOgImage && (
-        <>
-          <meta property="og:image:width" content="1200" />
-          <meta property="og:image:height" content="630" />
-          <meta property="og:image:alt" content="GFF logo" />
-          <meta name="twitter:card" content="summary_large_image" />
-        </>
-      )
-    }
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="GFF logo" />
+    <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -76,15 +84,14 @@ const paletteIds = PALETTES.map((palette) => palette.id)
     <link rel="manifest" href="/site.webmanifest" />
 
     <link rel="sitemap" href="/sitemap-index.xml" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bungee&family=Bungee+Shade&family=Space+Grotesk:wght@700;800;900&display=swap"
-      rel="stylesheet"
-    />
   </head>
   <body>
+    <a
+      href="#main"
+      class="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-60"
+    >
+      Skip to content
+    </a>
     <slot />
   </body>
 </html>

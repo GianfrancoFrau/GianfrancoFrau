@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { glob } from 'astro/loaders'
 
 const projects = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
@@ -13,8 +13,9 @@ const projects = defineCollection({
         .string()
         .regex(/^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$/, "Use 'YYYY-MM' or 'YYYY-MM-DD'")
         .transform((value) => new Date(value)),
-      url: z.string().url().optional(),
-      repo: z.string().url().optional(),
+      /** A project with its own website links there and gets no page on this site */
+      url: z.url().optional(),
+      repo: z.url().optional(),
       tagline: z.string().optional(),
       /** Any CSS color: tints the placeholder icon when no `icon` is set */
       color: z.string().optional(),

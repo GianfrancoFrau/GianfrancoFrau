@@ -1,5 +1,5 @@
 ---
-import ThemeToggle from './islands/ThemeToggle.vue'
+import ThemeToggle from './ThemeToggle.astro'
 import IconMenu from './icons/IconMenu.astro'
 import ShadeText from './ShadeText.astro'
 import PalettePicker from './PalettePicker.astro'
@@ -33,7 +33,7 @@ const sections = ['whoami', 'experience', 'projects', 'contacts']
       </nav>
       <div class="flex items-center gap-1">
         <PalettePicker />
-        <ThemeToggle client:load />
+        <ThemeToggle />
       </div>
       <button
         type="button"

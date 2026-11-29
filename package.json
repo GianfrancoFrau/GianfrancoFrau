@@ -1,11 +1,11 @@
 {
-  "name": "gianfrancofrau.github.io",
+  "name": "gianfrancofrau",
   "version": "4.0.0",
-  "description": "My personal website",
+  "description": "Personal website of Gianfranco Frau",
   "author": "Gianfranco Frau",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/GianfrancoFrau/GianfrancoFrau.github.io.git"
+    "url": "git+https://github.com/GianfrancoFrau/GianfrancoFrau.git"
   },
   "scripts": {
     "start": "npm run dev",
@@ -19,21 +19,17 @@
     "disable:toolbar": "astro preferences disable devToolbar"
   },
   "dependencies": {
-    "@astrojs/mdx": "^5.0.3",
     "@astrojs/sitemap": "^3.7.2",
-    "@astrojs/vue": "^6.0.1",
-    "@tailwindcss/typography": "^0.5.19",
+    "@fontsource/bungee": "^5.3.0",
+    "@fontsource/bungee-shade": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
     "@tailwindcss/vite": "^4",
     "astro": "^6",
-    "class-variance-authority": "^0.7",
-    "clsx": "^2",
-    "radix-vue": "^1",
-    "tailwind-merge": "^2",
-    "tailwindcss": "^4",
-    "vue": "^3"
+    "tailwindcss": "^4"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.8",
+    "@tailwindcss/typography": "^0.5.20",
     "prettier": "^3",
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "^5"

@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 import SiteHeader from '../components/SiteHeader.astro'
 import SiteFooter from '../components/SiteFooter.astro'
-import AnimatedTitle from '../components/islands/AnimatedTitle.vue'
+import AnimatedTitle from '../components/AnimatedTitle.astro'
 import SectionHeading from '../components/SectionHeading.astro'
 import HeroName from '../components/HeroName.astro'
 import DotSpotlight from '../components/DotSpotlight.astro'
@@ -27,7 +27,7 @@ const projects = allProjects.sort(byNewest)
     <section class="max-w-3xl mx-auto w-full px-4 pt-24 pb-20">
       <HeroName name="Gianfranco Frau" />
       <p class="flex items-baseline text-2xl sm:text-3xl leading-tight mb-6">
-        <AnimatedTitle client:load text="A Web Developer" />
+        <AnimatedTitle text="A Web Developer" />
         <span class="hero-reveal font-heading-solid text-hero-accent [--d:var(--hero-cursor-end)]">
           .
         </span>
@@ -60,7 +60,10 @@ const projects = allProjects.sort(byNewest)
       </div>
     </section>
 
-    <main class="flex-1 max-w-3xl mx-auto w-full px-4 pb-20 space-y-16 bg-background/90 backdrop-blur-sm [&>section]:scroll-mt-20">
+    <main
+      id="main"
+      class="flex-1 max-w-3xl mx-auto w-full px-4 pb-20 space-y-16 bg-background/90 backdrop-blur-sm [&>section]:scroll-mt-20"
+    >
       <section id="whoami">
         <SectionHeading title="whoami" />
         <p class="text-muted-foreground leading-relaxed">

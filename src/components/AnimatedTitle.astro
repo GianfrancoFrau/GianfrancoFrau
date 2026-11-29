@@ -1,0 +1,128 @@
+---
+interface Props {
+  text: string
+}
+
+const { text } = Astro.props
+
+/**
+ * Clicking rotates the hue of the two palette accents, keeping their lightness and chroma so
+ * every step stays readable. Some hues (yellow, green) read lighter at the same lightness:
+ * --hue-step-darken (global.css) compensates on the light theme.
+ */
+const HUE_STEPS = 10
+const rotate = (token: string, degrees: number) =>
+  degrees === 0
+    ? `var(${token})`
+    : `oklch(from var(${token}) calc(l - var(--hue-step-darken)) c calc(h + ${degrees}))`
+
+const gradients = Array.from({ length: HUE_STEPS }, (_, i) => {
+  const degrees = (360 / HUE_STEPS) * i
+  return { from: rotate('--signal', degrees), to: rotate('--signal-2', degrees) }
+})
+const gradientImage = ({ from, to }: (typeof gradients)[number]) =>
+  `linear-gradient(to right, ${from}, ${to})`
+
+// Two stacked copies of the text: the front one shows the current gradient, the back one fades in
+// with the next. One typewriter step per character (hero-type / hero-cursor in global.css).
+const layerClass =
+  'font-heading-solid bg-clip-text text-transparent transition-opacity duration-(--hero-fade-duration) motion-reduce:transition-none data-instant:transition-none'
+---
+
+<span
+  data-animated-title
+  data-gradients={JSON.stringify(gradients)}
+  class="relative inline-flex"
+  style={`--chars: ${text.length}`}
+>
+  <button
+    type="button"
+    class="hero-type relative inline-flex cursor-pointer select-none"
+    title="Click me!"
+  >
+    <span
+      data-layer="front"
+      class={layerClass}
+      style={`background-image: ${gradientImage(gradients[0])}`}
+    >
+      {text}
+    </span>
+    <span
+      data-layer="back"
+      aria-hidden="true"
+      class={`${layerClass} absolute inset-0 opacity-0`}
+      style={`background-image: ${gradientImage(gradients[1])}`}
+    >
+      {text}
+    </span>
+  </button>
+  <span
+    class="hero-cursor pointer-events-none absolute inset-y-[0.1em] w-[0.5em] bg-hero-accent"
+    aria-hidden="true"
+  ></span>
+</span>
+
+<script>
+  interface Gradient {
+    from: string
+    to: string
+  }
+
+  const root = document.documentElement
+
+  /** --hero-fade-duration in ms, so the swap waits exactly as long as the CSS fade */
+  const fadeDuration = () => {
+    const value = getComputedStyle(root).getPropertyValue('--hero-fade-duration').trim()
+    const amount = parseFloat(value) || 0
+    return value.endsWith('ms') ? amount : amount * 1000
+  }
+
+  function initAnimatedTitle(title: HTMLElement) {
+    const gradients: Gradient[] = JSON.parse(title.dataset.gradients ?? '[]')
+    const button = title.querySelector('button')
+    const front = title.querySelector<HTMLElement>('[data-layer="front"]')
+    const back = title.querySelector<HTMLElement>('[data-layer="back"]')
+    if (!button || !front || !back || gradients.length < 2) return
+
+    let current = 0
+    let fading = false
+
+    const paint = (layer: HTMLElement, { from, to }: Gradient) => {
+      layer.style.backgroundImage = `linear-gradient(to right, ${from}, ${to})`
+    }
+
+    button.addEventListener('click', () => {
+      if (fading) return
+      fading = true
+      const next = (current + 1) % gradients.length
+
+      paint(back, gradients[next])
+      root.style.setProperty('--hero-accent', gradients[next].from)
+      // Lets the accent dots transition only during the crossfade (see global.css)
+      root.toggleAttribute('data-hero-fading', true)
+      front.style.opacity = '0'
+      back.style.opacity = '1'
+
+      setTimeout(() => {
+        // Swap the layers back without a second fade: transitions stay off until a frame with the
+        // new state has been painted, hence the double requestAnimationFrame
+        front.toggleAttribute('data-instant', true)
+        back.toggleAttribute('data-instant', true)
+        paint(front, gradients[next])
+        front.style.opacity = ''
+        back.style.opacity = ''
+        current = next
+        fading = false
+        root.toggleAttribute('data-hero-fading', false)
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            front.toggleAttribute('data-instant', false)
+            back.toggleAttribute('data-instant', false)
+          })
+        )
+      }, fadeDuration())
+    })
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-animated-title]').forEach(initAnimatedTitle)
+</script>

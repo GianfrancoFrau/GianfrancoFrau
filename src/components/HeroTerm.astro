@@ -29,9 +29,7 @@ const tooltipId = id ?? `hint-${term.toLowerCase().replace(/\W+/g, '-')}`
     role="tooltip"
     class="absolute bottom-full left-1/2 z-20 hidden w-56 max-w-[calc(100vw-2rem)] translate-x-[calc(-50%+var(--hint-shift,0px))] pb-2 transition-opacity duration-150 group-hover:block group-focus-within:block group-data-dismissed:hidden! starting:opacity-0"
   >
-    <span
-      class="block border border-border bg-popover px-3 py-2 text-left text-sm font-medium normal-case leading-snug text-popover-foreground shadow-lg"
-    >
+    <span class="block border border-border bg-popover px-3 py-2 text-left text-sm font-medium normal-case leading-snug text-popover-foreground shadow-lg">
       {hint}
     </span>
   </span>

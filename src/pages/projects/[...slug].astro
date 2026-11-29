@@ -1,9 +1,10 @@
 ---
 import ProjectLayout from '../../layouts/ProjectLayout.astro'
 import { getCollection, render } from 'astro:content'
+import { hasPage } from '../../lib/projects'
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects')
+  const projects = await getCollection('projects', hasPage)
   return projects.map((project) => ({
     params: { slug: project.id },
     props: { project }
