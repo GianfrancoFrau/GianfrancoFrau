@@ -8,9 +8,10 @@ interface Props {
   projects: CollectionEntry<'projects'>[]
   /** Prefix for the track id the arrows point to; must be unique on the page */
   id?: string
+  headingLevel?: 'h1' | 'h2'
 }
 
-const { projects, id = 'projects' } = Astro.props
+const { projects, id = 'projects', headingLevel } = Astro.props
 const trackId = `${id}-track`
 // One slide per view: each one fills the track, the arrows and the scroll move between them
 const slideClass = 'flex shrink-0 snap-start basis-full'
@@ -20,7 +21,7 @@ const arrowClass =
 ---
 
 <div data-gallery>
-  <SectionHeading title="projects">
+  <SectionHeading title="projects" level={headingLevel}>
     <div class="flex gap-2">
       <button
         type="button"

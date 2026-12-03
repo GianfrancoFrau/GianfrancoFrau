@@ -3,109 +3,82 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import SiteHeader from '../components/SiteHeader.astro'
 import SiteFooter from '../components/SiteFooter.astro'
 import AnimatedTitle from '../components/AnimatedTitle.astro'
-import SectionHeading from '../components/SectionHeading.astro'
 import HeroName from '../components/HeroName.astro'
 import DotSpotlight from '../components/DotSpotlight.astro'
-import ProjectGallery from '../components/ProjectGallery.astro'
-import ExperienceList from '../components/ExperienceList.astro'
-import ContactLinks from '../components/ContactLinks.astro'
 import HeroTerm from '../components/HeroTerm.astro'
-import IconLinkedin from '../components/icons/IconLinkedin.astro'
 import IconMail from '../components/icons/IconMail.astro'
-import { getCollection } from 'astro:content'
-import { byNewest } from '../lib/projects'
-
-const allProjects = await getCollection('projects')
-const projects = allProjects.sort(byNewest)
+import { SECTIONS } from '../data/sections'
 ---
 
 <BaseLayout>
-  <div class="relative min-h-screen flex flex-col">
+  {/*
+    Links shared when the site was a one-pager point at /#<section>: send them to its page.
+    The page keeps parsing after replace(), so the flag tells HeroName not to mark the intro seen.
+  */}
+  <script is:inline data-sections={JSON.stringify(SECTIONS)}>
+    const section = location.hash.slice(1)
+    if (JSON.parse(document.currentScript.dataset.sections).includes(section)) {
+      document.documentElement.toggleAttribute('data-redirecting', true)
+      location.replace(`/${section}/`)
+    }
+  </script>
+
+  {/* svh, not vh: mobile browser bars must not push the footer below the fold */}
+  <div class="relative min-h-svh flex flex-col">
     <DotSpotlight />
     <SiteHeader />
 
-    <section class="max-w-3xl mx-auto w-full px-4 pt-24 pb-20">
-      <HeroName name="Gianfranco Frau" />
-      <p class="flex items-baseline text-2xl sm:text-3xl leading-tight mb-6">
-        <AnimatedTitle text="A Web Developer" />
-        <span class="hero-reveal font-heading-solid text-hero-accent [--d:var(--hero-cursor-end)]">
+    <main id="main" class="flex-1 flex items-center">
+      <section class="max-w-3xl mx-auto w-full px-4 py-4 sm:py-12">
+        <HeroName name="Gianfranco Frau" />
+        <p class="flex items-baseline text-2xl sm:text-3xl leading-tight mb-6">
+          <AnimatedTitle text="A Web Developer" />
+          <span class="hero-reveal font-heading-solid text-hero-accent [--d:var(--hero-cursor-end)]">
+            .
+          </span>
+        </p>
+        <p class="hero-reveal text-lg font-bold uppercase text-muted-foreground leading-relaxed text-balance mb-6 sm:mb-8 [--d:var(--hero-subtitle-end)]">
+          I design and build
+          <HeroTerm
+            term="web platforms"
+            hint="Large systems with many users, roles and integrations, built to grow over time."
+          />
+          ,
+          <HeroTerm
+            term="APIs"
+            hint="The interfaces that let apps and services talk to each other: REST, webhooks, integrations."
+          />
+          ,
+          <HeroTerm term="websites" hint="Fast and accessible web sites." />
+          and
+          <HeroTerm
+            term="applications"
+            hint="Interactive web apps and tools that solve a specific problem."
+          />
           .
-        </span>
-      </p>
-      <p class="hero-reveal text-lg font-bold uppercase text-muted-foreground leading-relaxed text-balance mb-8 [--d:var(--hero-subtitle-end)]">
-        I design and build
-        <HeroTerm
-          term="web platforms"
-          hint="Large systems with many users, roles and integrations, built to grow over time."
-        />
-        ,
-        <HeroTerm
-          term="APIs"
-          hint="The interfaces that let apps and services talk to each other: REST, webhooks, integrations."
-        />
-        ,
-        <HeroTerm term="websites" hint="Fast and accessible web sites." />
-        and
-        <HeroTerm
-          term="applications"
-          hint="Interactive web apps and tools that solve a specific problem."
-        />
-        .
-      </p>
-      <div class="hero-reveal flex flex-wrap gap-2 [--d:calc(var(--hero-subtitle-end)+150ms)]">
-        <a href="#contacts" class="btn btn-primary">
-          <IconMail class="w-4 h-4" />
-          Get in touch
-        </a>
-      </div>
-    </section>
-
-    <main
-      id="main"
-      class="flex-1 max-w-3xl mx-auto w-full px-4 pb-20 space-y-16 bg-background/90 backdrop-blur-sm [&>section]:scroll-mt-20"
-    >
-      <section id="whoami">
-        <SectionHeading title="whoami" />
-        <p class="text-muted-foreground leading-relaxed">
-          Born in Sardinia in <strong class="text-foreground">1989</strong>, I grew up between the
-          countryside and afternoons glued to a Super Nintendo. Wondering{' '}
-          <strong class="text-foreground">
-            <em>how</em>
-          </strong>{' '}
-          those games worked pulled me toward programming, and from there into a fascination with
-          software and the complex systems shaping the world around us. Today I work as a{' '}
-          <strong class="text-foreground">backend developer</strong> on the core and APIs of an
-          AI-powered customer interaction platform at SmileCX. In this website you can find{' '}
-          <strong class="text-foreground">experiments, small apps and projects</strong> built to
-          learn something new or just for fun.
         </p>
-      </section>
-
-      <section id="experience">
-        <SectionHeading title="experience">
-          <a
-            href="https://www.linkedin.com/in/gianfranco-frau/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-outline"
-          >
-            <IconLinkedin class="w-4 h-4" />
-            LinkedIn
+        <div class="hero-reveal flex flex-wrap gap-2 [--d:calc(var(--hero-subtitle-end)+150ms)]">
+          <a href="/contacts/" class="btn btn-primary">
+            <IconMail class="w-4 h-4" />
+            Get in touch
           </a>
-        </SectionHeading>
-        <ExperienceList />
-      </section>
-
-      <section id="projects">
-        <ProjectGallery projects={projects} />
-      </section>
-
-      <section id="contacts">
-        <SectionHeading title="contacts" />
-        <p class="text-muted-foreground mb-6">
-          Want to say hello? You can reach me via email, LinkedIn, or GitHub.
-        </p>
-        <ContactLinks />
+        </div>
+        {/* Phones only: there the header nav is behind the menu button and the hero is all you see */}
+        <nav
+          aria-label="Sections"
+          class="hero-reveal sm:hidden mt-4 [--d:calc(var(--hero-subtitle-end)+300ms)]"
+        >
+          <ul class="flex flex-wrap gap-x-4 gap-y-2 font-mono text-sm">
+            {SECTIONS.filter((id) => id !== 'contacts').map((id) => (
+              <li>
+                <a href={`/${id}/`} class="text-muted-foreground hover:text-foreground">
+                  <span class="opacity-80">~/</span>
+                  {id}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </section>
     </main>
 

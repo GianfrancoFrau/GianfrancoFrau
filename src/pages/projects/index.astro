@@ -1,0 +1,14 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro'
+import ProjectGallery from '../../components/ProjectGallery.astro'
+import { getCollection } from 'astro:content'
+import { byNewest } from '../../lib/projects'
+
+const projects = (await getCollection('projects')).sort(byNewest)
+---
+
+<PageLayout title="projects" description="Experiments, small apps and projects by Gianfranco Frau.">
+  <section>
+    <ProjectGallery projects={projects} headingLevel="h1" />
+  </section>
+</PageLayout>

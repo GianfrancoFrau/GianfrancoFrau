@@ -3,9 +3,10 @@ import ThemeToggle from './ThemeToggle.astro'
 import IconMenu from './icons/IconMenu.astro'
 import ShadeText from './ShadeText.astro'
 import PalettePicker from './PalettePicker.astro'
+import { SECTIONS as sections } from '../data/sections'
 
-// Labels mirror the home section headings and their anchors
-const sections = ['whoami', 'experience', 'projects', 'contacts']
+// Project pages live under /projects/ too
+const isCurrent = (label: string) => Astro.url.pathname.startsWith(`/${label}/`)
 ---
 
 <header class="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-sm">
@@ -21,8 +22,9 @@ const sections = ['whoami', 'experience', 'projects', 'contacts']
           {sections.map((label) => (
             <li>
               <a
-                href={`/#${label}`}
-                class="text-muted-foreground hover:text-foreground transition-colors"
+                href={`/${label}/`}
+                aria-current={isCurrent(label) ? 'page' : undefined}
+                class="text-muted-foreground aria-[current=page]:text-foreground hover:text-foreground transition-colors"
               >
                 <span class="opacity-80">~/</span>
                 {label}
@@ -58,8 +60,9 @@ const sections = ['whoami', 'experience', 'projects', 'contacts']
     {sections.map((label) => (
       <li>
         <a
-          href={`/#${label}`}
-          class="block px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+          href={`/${label}/`}
+          aria-current={isCurrent(label) ? 'page' : undefined}
+          class="block px-3 py-2 text-muted-foreground aria-[current=page]:text-foreground hover:text-foreground hover:bg-accent transition-colors"
         >
           <span class="opacity-80">~/</span>
           {label}

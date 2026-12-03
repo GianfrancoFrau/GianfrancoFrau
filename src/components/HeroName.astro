@@ -16,7 +16,7 @@ const { name } = Astro.props
   try {
     if (sessionStorage.getItem('hero-intro-seen')) {
       document.documentElement.toggleAttribute('data-hero-intro-seen', true)
-    } else {
+    } else if (!document.documentElement.hasAttribute('data-redirecting')) {
       sessionStorage.setItem('hero-intro-seen', '1')
     }
   } catch (_) {}
