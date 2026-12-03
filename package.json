@@ -9,14 +9,13 @@
   },
   "scripts": {
     "start": "npm run dev",
-    "clean": "rm -rf dist/*",
-    "clean:all": "npm run clean && rm -rf node_modules",
     "dev": "astro dev",
     "build": "astro check && astro build",
+    "typecheck": "astro check",
     "preview": "astro preview",
-    "check": "astro check",
     "format": "prettier --write src/",
-    "disable:toolbar": "astro preferences disable devToolbar"
+    "clean": "node -e \"for (const dir of ['dist', '.astro', 'node_modules']) require('fs').rmSync(dir, { recursive: true, force: true })\"",
+    "reset": "npm run clean && npm ci && npm run build"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.2",
