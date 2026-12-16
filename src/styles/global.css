@@ -58,6 +58,11 @@
     var(--hero-subtitle-end) + var(--hero-cursor-blink) * var(--hero-cursor-blinks)
   );
   --hero-reveal-duration: 400ms;
+  /* Page transitions and the entry of each page's blocks */
+  --page-out-duration: 180ms;
+  --page-in-duration: 250ms;
+  --page-reveal-duration: 350ms;
+  --page-reveal-stagger: 70ms;
 }
 
 .dark {
@@ -229,6 +234,65 @@
   }
   50%,
   100% {
+    opacity: 0;
+  }
+}
+
+/*
+  Page transitions. Browsers with cross-document view transitions animate between pages: the
+  header (`site-header`) stays put, the old content (`page`) slides out, the new one fades in
+  while its blocks rise one after the other (page-reveal below). Elsewhere navigation stays
+  instant and only page-reveal plays.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  /* Groups paint in DOM order: without this the sliding content would cover the header */
+  ::view-transition-group(site-header) {
+    z-index: 1;
+  }
+
+  ::view-transition-old(page) {
+    animation: page-out var(--page-out-duration) var(--ease-in) both;
+  }
+  ::view-transition-new(page) {
+    animation: page-in var(--page-in-duration) var(--ease-out) both;
+  }
+}
+
+/*
+  Entry for PageLayout's content: each block of the page fades up, a step after the previous.
+  Relies on every page wrapping its content in one element (<section>, <article>): that
+  element's children are the blocks. Layered so an animation utility on a block still wins.
+*/
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-page-reveal] > * > * {
+      animation: hero-reveal var(--page-reveal-duration) var(--ease-out) backwards;
+    }
+    [data-page-reveal] > * > :nth-child(2) {
+      animation-delay: var(--page-reveal-stagger);
+    }
+    [data-page-reveal] > * > :nth-child(3) {
+      animation-delay: calc(var(--page-reveal-stagger) * 2);
+    }
+    [data-page-reveal] > * > :nth-child(n + 4) {
+      animation-delay: calc(var(--page-reveal-stagger) * 3);
+    }
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateX(-1.5rem);
+  }
+}
+
+@keyframes page-in {
+  from {
     opacity: 0;
   }
 }
