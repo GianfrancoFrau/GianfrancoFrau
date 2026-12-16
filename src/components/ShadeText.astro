@@ -22,22 +22,22 @@ const dotIndex = letterIndex
 ---
 
 {/* Single lines on purpose: any whitespace between spans would render as a visible space */}
-{
-  split ? (
-    <span class:list={['font-heading', className]}>
-      <span class="sr-only">{text}</span>
-      <span aria-hidden="true">
-        {words.map((letters, w) => (
-          <>
-            {w > 0 && ' '}
-            <!-- prettier-ignore -->
-            <span class="inline-block whitespace-nowrap">{letters.map(({ char, i }) => <span data-letter data-char={char} class:list={['inline-block', letterClass]} style={`--i:${i}`}>{char}</span>)}{dot && w === words.length - 1 && <span data-letter data-char="." data-shade-dot class:list={['inline-block text-hero-accent', letterClass]} style={`--i:${dotIndex}`}>.</span>}</span>
-          </>
-        ))}
-      </span>
+{split ? (
+  <span class:list={['font-heading', className]}>
+    <span class="sr-only">{text}</span>
+    <span aria-hidden="true">
+      {words.map((letters, w) => (
+        <>
+          {w > 0 && ' '}
+          <!-- prettier-ignore -->
+          <span class="inline-block whitespace-nowrap">{letters.map(({ char, i }) => <span data-letter data-char={char} class:list={['inline-block', letterClass]} style={`--i:${i}`}>{char}</span>)}{dot && w === words.length - 1 && <span data-letter data-char="." data-shade-dot class:list={['inline-block text-hero-accent', letterClass]} style={`--i:${dotIndex}`}>.</span>}</span>
+        </>
+      ))}
     </span>
-  ) : (
+  </span>
+) : (
+  <>
     <!-- prettier-ignore -->
     <span class:list={['font-heading', className]}>{text}{dot && <span data-shade-dot class="text-hero-accent">.</span>}</span>
-  )
-}
+  </>
+)}
