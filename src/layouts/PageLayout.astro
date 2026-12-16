@@ -2,6 +2,7 @@
 import BaseLayout from './BaseLayout.astro'
 import SiteHeader from '../components/SiteHeader.astro'
 import SiteFooter from '../components/SiteFooter.astro'
+import DotSpotlight from '../components/DotSpotlight.astro'
 
 interface Props {
   title?: string
@@ -13,7 +14,8 @@ const { title, description, noindex } = Astro.props
 ---
 
 <BaseLayout title={title} description={description} noindex={noindex}>
-  <div class="min-h-screen flex flex-col">
+  <div class="relative min-h-svh flex flex-col">
+    <DotSpotlight />
     <SiteHeader />
     <main
       id="main"

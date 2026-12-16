@@ -1,0 +1,15 @@
+---
+import PageLayout from '../layouts/PageLayout.astro'
+import SectionHeading from '../components/SectionHeading.astro'
+import ContactLinks from '../components/ContactLinks.astro'
+---
+
+<PageLayout title="contacts" description="Get in touch with Gianfranco Frau.">
+  <section>
+    <SectionHeading title="contacts" level="h1" />
+    <p class="text-muted-foreground mb-6">
+      Want to say hello? You can reach me via email, LinkedIn, or GitHub.
+    </p>
+    <ContactLinks />
+  </section>
+</PageLayout>

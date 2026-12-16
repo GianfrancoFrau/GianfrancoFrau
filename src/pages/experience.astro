@@ -1,0 +1,23 @@
+---
+import PageLayout from '../layouts/PageLayout.astro'
+import SectionHeading from '../components/SectionHeading.astro'
+import ExperienceList from '../components/ExperienceList.astro'
+import IconLinkedin from '../components/icons/IconLinkedin.astro'
+---
+
+<PageLayout title="experience" description="Work experience of Gianfranco Frau, web developer.">
+  <section>
+    <SectionHeading title="experience" level="h1">
+      <a
+        href="https://www.linkedin.com/in/gianfranco-frau/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-outline"
+      >
+        <IconLinkedin class="w-4 h-4" />
+        LinkedIn
+      </a>
+    </SectionHeading>
+    <ExperienceList />
+  </section>
+</PageLayout>
