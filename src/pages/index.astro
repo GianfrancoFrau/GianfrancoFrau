@@ -28,8 +28,12 @@ import { SECTIONS } from '../data/sections'
     <DotSpotlight />
     <SiteHeader />
 
-    <main id="main" class="flex-1 flex items-center">
-      <section class="max-w-3xl mx-auto w-full px-4 py-4 sm:py-12">
+    {/* Same box as PageLayout's <main>: a width change would scale the page view transition */}
+    <main
+      id="main"
+      class="flex-1 flex items-center max-w-3xl mx-auto w-full px-4 [view-transition-name:page]"
+    >
+      <section class="w-full py-4 sm:py-12">
         <HeroName name="Gianfranco Frau" />
         <p class="flex items-baseline text-2xl sm:text-3xl leading-tight mb-6">
           <AnimatedTitle text="A Web Developer" />

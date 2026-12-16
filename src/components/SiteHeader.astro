@@ -9,7 +9,7 @@ import { SECTIONS as sections } from '../data/sections'
 const isCurrent = (label: string) => Astro.url.pathname.startsWith(`/${label}/`)
 ---
 
-<header class="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-sm">
+<header class="sticky top-0 z-50 [view-transition-name:site-header] w-full border-b border-border/40 bg-background/80 backdrop-blur-sm">
   <div class="max-w-3xl mx-auto w-full px-4 h-14 flex items-center justify-between gap-4">
     <a href="/" class="logo text-xl hover:opacity-80 transition-opacity">
       <ShadeText text="GFF" dot />

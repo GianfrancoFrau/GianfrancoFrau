@@ -1,10 +1,17 @@
 ---
+// Each font: its CSS, then its latin file to preload (see preloadedFonts). Add and remove in pairs
 import '@fontsource/inter/400.css'
+import inter400 from '@fontsource/inter/files/inter-latin-400-normal.woff2?url'
 import '@fontsource/inter/500.css'
+import inter500 from '@fontsource/inter/files/inter-latin-500-normal.woff2?url'
 import '@fontsource/inter/600.css'
+import inter600 from '@fontsource/inter/files/inter-latin-600-normal.woff2?url'
 import '@fontsource/inter/700.css'
+import inter700 from '@fontsource/inter/files/inter-latin-700-normal.woff2?url'
 import '@fontsource/bungee/400.css'
+import bungee from '@fontsource/bungee/files/bungee-latin-400-normal.woff2?url'
 import '@fontsource/bungee-shade/400.css'
+import bungeeShade from '@fontsource/bungee-shade/files/bungee-shade-latin-400-normal.woff2?url'
 import '../styles/global.css'
 import { DEFAULT_PALETTE, PALETTES, PALETTE_STORAGE_KEY } from '../data/palettes'
 
@@ -28,6 +35,11 @@ const ogImage = new URL(OG_IMAGE, Astro.site)
 const pageTitle = title === 'Gianfranco Frau' ? title : `${title} — Gianfranco Frau`
 const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 const paletteIds = PALETTES.map((palette) => palette.id)
+/*
+  Every page preloads every font, not just the weights it uses: a weight first met on a later page
+  would load mid view transition and reflow the text as it animates. Latin only, as the content.
+*/
+const preloadedFonts = [inter400, inter500, inter600, inter700, bungee, bungeeShade]
 ---
 
 <!doctype html>
@@ -75,6 +87,10 @@ const paletteIds = PALETTES.map((palette) => palette.id)
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="GFF logo" />
     <meta name="twitter:card" content="summary_large_image" />
+
+    {preloadedFonts.map((href) => (
+      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+    ))}
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />

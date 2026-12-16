@@ -90,7 +90,7 @@ npm run reset      # clean + npm ci + build, from a blank slate
 
 **Layout hierarchy:** `BaseLayout.astro` (HTML shell, SEO, fonts, anti-FOUC, skip link) → `PageLayout.astro` (adds `DotSpotlight`, `SiteHeader` + `SiteFooter`, `<main id="main">`) → `ProjectLayout.astro` → pages. Pages: `/` is only the hero, one screen tall (`min-h-svh`), and builds its own shell around `BaseLayout`; `/whoami/`, `/experience/`, `/projects/` and `/contacts/` each hold one section, titled by `SectionHeading level="h1"`, and match the `SiteHeader` nav labels (current one gets `aria-current`). The home redirects old `/#<section>` links to the pages. Every page shares one 1200×630 PNG as social preview; `noindex` drops the canonical URL (404 page).
 
-**Fonts** are self-hosted through `@fontsource/*` packages imported in `BaseLayout`: Inter (body), Bungee Shade (`font-heading`), Bungee (`font-heading-solid`). No requests to Google.
+**Fonts** are self-hosted through `@fontsource/*` packages imported in `BaseLayout`: Inter (body), Bungee Shade (`font-heading`), Bungee (`font-heading-solid`). No requests to Google. `BaseLayout` also preloads the latin file of every weight on every page, so a weight first used on a later page doesn't load mid view transition; add new weights there too.
 
 **Projects**: one content collection (`projects`) in `src/content.config.ts`, Markdown files in `src/content/projects/`. `published` is a quoted `'YYYY-MM'` date that orders projects newest first (`byNewest` in `src/lib/projects.ts`). `/projects/` shows them in `ProjectGallery` (one slide per view, always ending with the `ProjectPlaceholder` slide); a project with a `url` (its own landing page, like mark) links there and gets no page on the site; one without gets `/projects/<id>/`, whose Markdown body is the "about" story (`hasPage`/`projectLink` in `src/lib/projects.ts`). Astro 6 content API: use `entry.id` (not `slug`), `render(entry)` (not `entry.render()`), import `z` from `zod` and `glob` from `astro/loaders`.
 
@@ -100,7 +100,7 @@ npm run reset      # clean + npm ci + build, from a blank slate
 
 **Dark mode** is driven by the `.dark` class on `<html>`, stored in `localStorage` like the palette. `BaseLayout` runs an inline script before first paint that applies both, to prevent FOUC. Default is dark. `ThemeToggle` renders both icons and lets `.dark` pick one, so it is right before any script runs.
 
-**Motion**: every animation has a `prefers-reduced-motion` fallback, hover effects are mouse-only (`@media (hover: hover)`), and the home intro plays once per session (`HeroName`). Keep it that way for new effects.
+**Motion**: every animation has a `prefers-reduced-motion` fallback, hover effects are mouse-only (`@media (hover: hover)`), and the home intro plays once per session (`HeroName`). Keep it that way for new effects. Page changes use cross-document view transitions (CSS only, in `global.css`): `site-header` stays put, `page` (each `<main>`) slides out and fades in; browsers without support just navigate. `PageLayout`'s `data-page-reveal` fades up each block of the page in turn, in every browser: every page wraps its content in one element (`<section>`, `<article>`), whose children are the blocks. The home's `<main>` keeps the same box as `PageLayout`'s, or the transition scales the content.
 
 ## Code style
 
