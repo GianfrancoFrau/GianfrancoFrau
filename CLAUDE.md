@@ -8,62 +8,10 @@ Personal portfolio for [gianfrancofrau.com](https://gianfrancofrau.com), built w
 
 The remote `GianfrancoFrau/GianfrancoFrau` is the GitHub profile repository: `README.md` is the public profile page and stays profile-style, not a project README.
 
-## Working conventions
+## Branches
 
-**Language**
-- Only the conversation with the user is in **Italian**.
-- Everything written to the repository is in **English**: code identifiers, comments, docs, commit
-  messages, and every file under `plan/` and `review/`.
-
-**Plans and reviews**
-- `plan/` and `review/` are local working notes: gitignored, never pushed or deployed (the repo is
-  public).
-- **Every development plan** (on request, or produced in plan mode) is saved in full to
-  `plan/YYYY-MM-DD_HH-MM.md`, using the current timestamp from `date +%Y-%m-%d_%H-%M`.
-- **Plans that span sessions** (several phases or steps) open with a `## Status` section right
-  after the date: the branch, what is done (with its commits and reviews), the next step and any
-  open questions. It is updated at the end of every phase; it and the item ticks are the only
-  parts of a plan edited after it is written.
-- **Resuming work:** on a `feat/` or `fix/` branch, first read the `## Status` of the plan that
-  names that branch (`grep -l "<branch>" plan/*.md`).
-- **Multi-phase work** runs one phase at a time: implement, tick the plan and update its Status,
-  then stop and report. Review findings are fixed before the commit, which happens only when
-  asked, with a proposed message. The next phase starts only when the user says so.
-- **Every code review** is saved in full to `review/YYYY-MM-DD_HH-MM.md` (same timestamp rule) and
-  also shown in the reply.
-  - Right after the date, every report opens with a `## ☑️ Checklist`: one task-list line per
-    finding, linked to it, e.g. `- [ ] [MD-1](#md-1) — title`.
-  - Each finding heading carries an explicit anchor so the links work in any renderer:
-    `### <a id="md-1"></a>[MD-1] title`.
-  - When a finding is fixed, tick its box (`- [x]`) in the report where it was raised, as part of
-    the same change.
-
-**Code**
-- Well structured and organised, readable by a human developer seeing it for the first time: clear
-  names and small, single-purpose components over clever code.
-- Comments only where they add something: non-obvious choices, invariants, workarounds, things to
-  be careful about. Never restate what the code already says.
-- Tests wherever possible, and meaningful: real behaviour, rules, edge cases, regressions of past
-  bugs — not trivial getters, framework behaviour, or restatements of the implementation. A bug fix
-  comes with a test reproducing the bug whenever feasible.
-
-**Commits**
-- Subject: one line in Conventional Commits form, `type(scope): description` (`feat`, `fix`,
-  `chore`, `docs`, `refactor`, `test`, `style`, `perf`, `build`, `ci`; scope optional).
-- Body only when the change needs it: a blank line, then short bullet points.
-- No `Co-Authored-By` trailer. Commit only when asked.
-
-**Branches and releases**
-- `master`: production code, deployed by Netlify (this repo predates the `main` naming). It only
-  receives merges from `develop` at release time.
-- `develop`: integration branch for ongoing development.
-- `feat/<topic>`: one branch per feature, from `develop`; merged into `develop` (`--no-ff`) when
-  the feature is complete.
-- `fix/<topic>`: targeted fixes, from `develop` and merged back into `develop`.
-- **Release** (only when asked): bump the version (semver), merge `develop` into `master`
-  (`--no-ff`) and create an annotated tag `vX.Y.Z` on the merge commit (tags before v4 have no `v`).
-  Push only when explicitly asked.
-- Keep work branches after merging; delete a branch only when explicitly asked.
+`master` is production, deployed by Netlify (the repo predates the `main` naming). Release tags
+are `vX.Y.Z` from v4 on; older tags have no `v`.
 
 ## Commands
 
@@ -80,9 +28,7 @@ npm run reset      # clean + npm ci + build, from a blank slate
 
 - No test suite and no linter (Prettier only). Check changes in the browser: light and dark, a few
   palettes, phone width, and `prefers-reduced-motion`.
-- The lockfile is committed; `.npmrc` sets `package-lock=true` against a global npm config that
-  disables it.
-- The Astro dev toolbar can be turned off once per machine with `npx astro preferences disable devToolbar`.
+- The lockfile is committed; `.npmrc` sets `package-lock=true` so it is always written.
 
 ## Architecture
 
